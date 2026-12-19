@@ -37,14 +37,14 @@ const NAV = [
   {id:'workflow',name:'사용 흐름',icon:'sparkles'}
 ];
 const STATUS = {todo:'할 일',working:'작업 중',review:'검수 요청',waiting:'대기',done:'완료'};
-const STORAGE_KEY = 'mango-ai-workspace:chief-preview:v1';
-const seed = window.CHIEF_SEED;
+const STORAGE_KEY = 'mango-ai-workspace:mango-preview:v1';
+const seed = window.MANGO_SEED;
 const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||ICONS.file)+'</svg>';
 const clone = value => JSON.parse(JSON.stringify(value));
 let saved = null;
 let storageAvailable = true;
-try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (_) { storageAvailable = false; }
+try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('mango-ai-workspace:chief-preview:v1')); } catch (_) { storageAvailable = false; }
 if (!saved || saved.schema !== 1 || !Array.isArray(saved.tasks)) saved = {schema:1,tasks:clone(seed.tasks),activity:clone(seed.activity),memories:clone(seed.memories)};
 const state = Object.assign(saved,{view:NAV.some(n=>n.id===location.hash.slice(1))?location.hash.slice(1):'dashboard',project:'all',filter:'all',search:'',memorySearch:'',memoryFilter:'all',selected:null,detailTab:'artifacts',docIndex:0,requestMode:null});
 const project = id => seed.projects.find(p=>p.id===id)||seed.projects[0];
@@ -91,7 +91,7 @@ function projectOptions(selected='travel',all=false) {
   return (all?'<option value="all">모든 프로젝트</option>':'')+seed.projects.map(p=>'<option value="'+p.id+'" '+(p.id===selected?'selected':'')+'>'+p.name+'</option>').join('');
 }
 function composer() {
-  return '<form id="chief-form" class="composer"><div class="composer-top"><span class="chief-mark">'+icon('sparkles')+'</span><div><h2>Chief, 오늘은 무엇을 할까요?</h2><p>목표를 알려주세요. 관련 이력부터 기획 산출물까지 이어지는 업무를 만듭니다.</p></div></div><label class="sr-only" for="chief-instruction">Chief에게 업무 지시</label><textarea id="chief-instruction" name="instruction" rows="2" maxlength="1500" required placeholder="예: 알림톡 인터뷰를 분석하고, 개선 요구사항과 스토리보드 초안을 준비해줘."></textarea><div class="composer-bottom"><div class="composer-tools"><select name="project" aria-label="지시할 프로젝트">'+projectOptions()+'</select><span class="composer-hint">시안에서는 ‘할 일’ 카드가 생성돼요.</span></div><button type="submit" class="btn btn-primary">'+icon('sparkles')+'업무 지시</button></div><button type="button" class="example-button" data-action="example">'+icon('plus')+'예시 지시문 넣어보기</button></form>';
+  return '<form id="mango-form" class="composer"><div class="composer-top"><span class="mango-mark">'+icon('sparkles')+'</span><div><h2>Mango, 오늘은 무엇을 할까요?</h2><p>목표를 알려주세요. 관련 이력부터 기획 산출물까지 이어지는 업무를 만듭니다.</p></div></div><label class="sr-only" for="mango-instruction">Mango에게 업무 지시</label><textarea id="mango-instruction" name="instruction" rows="2" maxlength="1500" required placeholder="예: 알림톡 인터뷰를 분석하고, 개선 요구사항과 스토리보드 초안을 준비해줘."></textarea><div class="composer-bottom"><div class="composer-tools"><select name="project" aria-label="지시할 프로젝트">'+projectOptions()+'</select><span class="composer-hint">시안에서는 ‘할 일’ 카드가 생성돼요.</span></div><button type="submit" class="btn btn-primary">'+icon('sparkles')+'업무 지시</button></div><button type="button" class="example-button" data-action="example">'+icon('plus')+'예시 지시문 넣어보기</button></form>';
 }
 function metric(label,status,type,unit) {
   return '<button class="metric" data-metric="'+status+'"><div><span class="metric-label">'+label+'</span><div class="metric-num"><strong>'+String(count(status)).padStart(2,'0')+'</strong><span>'+unit+'</span></div></div><span class="metric-icon '+(type||'')+'">'+icon(status==='review'?'checkcircle':status==='waiting'?'message':status==='working'?'columns':'check')+'</span></button>';
@@ -105,8 +105,8 @@ function dashboard() {
   return heading('오늘의 기획 업무','검수할 산출물 <strong>'+reviews.length+'건</strong>과 답변이 필요한 업무 <strong>'+count('waiting')+'건</strong>이 있어요.')+composer()+
     '<div class="metrics">'+metric('내 검수 요청','review','','건')+metric('내 답변 필요','waiting','amber','건')+metric('진행 중인 업무','working','blue','건')+metric('기획 완료','done','green','건')+'</div>'+
     '<section><div class="section-heading"><div><h2>내 확인을 기다리고 있어요 <span class="count-text">'+reviews.length+'</span></h2><p>기획안과 스토리보드를 확인하고 다음 단계를 결정하세요.</p></div><button class="section-link" data-view="reviews">검수함 전체 보기</button></div><div class="review-grid">'+(reviews.length?reviews.slice(0,2).map(reviewCard).join(''):emptyState('검수를 모두 마쳤어요','완료한 기획안은 업무 보드에서 다시 확인할 수 있어요.'))+'</div></section>'+
-    (waiting?'<div class="awaiting-panel"><div><h3>'+icon('message')+'Chief가 정책 방향을 물어봤어요</h3><p>'+esc(waiting.waitingQuestion||waiting.next)+'</p></div><button class="btn btn-secondary btn-small" data-task="'+waiting.id+'" data-open-tab="summary">답변하기</button></div>':'')+
-    '<div class="bottom-grid"><section class="panel"><div class="section-heading"><h2>진행 중인 업무</h2><button class="section-link" data-view="board">보드에서 보기</button></div>'+state.tasks.filter(t=>t.status==='working').slice(0,3).map(t=>'<button class="progress-row" data-task="'+t.id+'" data-open-tab="summary"><span class="role-icon">'+icon(t.owner==='스토리보드 담당'?'figma':t.owner==='분석 담당'?'search':'file')+'</span><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.owner)+' · '+esc(project(t.project).name)+'</small></div><span class="progress-state">초안 작업</span></button>').join('')+'</section><section class="panel"><div class="section-heading"><h2>Chief의 업무 소식</h2><span class="compact-badge">예시 이력</span></div>'+activityRows(state.activity.slice(0,3))+'</section></div>';
+    (waiting?'<div class="awaiting-panel"><div><h3>'+icon('message')+'Mango가 정책 방향을 물어봤어요</h3><p>'+esc(waiting.waitingQuestion||waiting.next)+'</p></div><button class="btn btn-secondary btn-small" data-task="'+waiting.id+'" data-open-tab="summary">답변하기</button></div>':'')+
+    '<div class="bottom-grid"><section class="panel"><div class="section-heading"><h2>진행 중인 업무</h2><button class="section-link" data-view="board">보드에서 보기</button></div>'+state.tasks.filter(t=>t.status==='working').slice(0,3).map(t=>'<button class="progress-row" data-task="'+t.id+'" data-open-tab="summary"><span class="role-icon">'+icon(t.owner==='스토리보드 담당'?'figma':t.owner==='분석 담당'?'search':'file')+'</span><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.owner)+' · '+esc(project(t.project).name)+'</small></div><span class="progress-state">초안 작업</span></button>').join('')+'</section><section class="panel"><div class="section-heading"><h2>Mango의 업무 소식</h2><span class="compact-badge">예시 이력</span></div>'+activityRows(state.activity.slice(0,3))+'</section></div>';
 }
 function activityRows(items) {
   return items.map(a=>'<div class="activity-row"><span class="activity-time">'+esc(a.time)+'</span><div class="activity-content"><button data-task="'+a.taskId+'" data-open-tab="history"><strong>'+esc(a.title)+'</strong><p>'+esc(a.detail)+'</p></button></div></div>').join('');
@@ -157,15 +157,15 @@ function memory() {
 }
 function workflow() {
   const steps = [
-    {number:'01',title:'요청과 이전 맥락 확인',role:'Chief',tool:'service-planning-chief',body:'목표, 범위, 완료 조건을 정리하고 이전 결정과 관련 문서를 찾아 읽습니다. 기존 프로젝트가 있으면 같은 업무 맥락을 이어갑니다.',output:'업무 카드 · 작업 지시서 · 참고 자료 목록'},
-    {number:'02',title:'자료 분석과 기획안 작성',role:'분석 담당 · 기획 담당',tool:'Chief + 필요할 때 into',body:'자료의 사실과 미확인 사항을 구분한 뒤 요구사항, 정책, 예외와 화면 동작을 MD로 작성합니다. into는 자료를 이해하기 쉽게 설명하는 단계에 사용합니다.',output:'분석.md · 요구사항.md · 정책과 예외.md'},
+    {number:'01',title:'요청과 이전 맥락 확인',role:'Mango',tool:'service-planning-mango',body:'목표, 범위, 완료 조건을 정리하고 이전 결정과 관련 문서를 찾아 읽습니다. 기존 프로젝트가 있으면 같은 업무 맥락을 이어갑니다.',output:'업무 카드 · 작업 지시서 · 참고 자료 목록'},
+    {number:'02',title:'자료 분석과 기획안 작성',role:'분석 담당 · 기획 담당',tool:'Mango + 필요할 때 into',body:'자료의 사실과 미확인 사항을 구분한 뒤 요구사항, 정책, 예외와 화면 동작을 MD로 작성합니다. into는 자료를 이해하기 쉽게 설명하는 단계에 사용합니다.',output:'분석.md · 요구사항.md · 정책과 예외.md'},
     {number:'03',title:'기존 Figma에 화면 반영',role:'스토리보드 담당',tool:'이미 설치된 Figma 스킬',body:'대상 파일과 프레임, 수정 범위를 확인합니다. 기존 양식과 컴포넌트를 활용하고 화면 ID를 요구사항에 연결합니다.',output:'편집 가능한 화면 · Figma 링크와 검수 시점 기록'},
-    {number:'04',title:'문서와 화면의 정합성 검토',role:'검토 담당 → Chief',tool:'service-planning-chief',body:'정책 충돌, 빠진 상태, 안내 문구와 권한·예외를 점검합니다. 제출할 문서와 Figma 버전을 한 검수 묶음으로 정리합니다.',output:'검토 의견.md · 검수 묶음.md · 변경 요약'},
-    {number:'05',title:'사용자가 승인하거나 수정 요청',role:'나 → Chief',tool:'검수 요청 → 완료 / 작업 중',body:'정책 판단이 필요한 질문에 답하고 산출물을 확인합니다. 수정은 같은 업무에서 이어가고, 승인은 확인한 문서와 화면 버전에만 적용합니다.',output:'승인 기록 또는 수정 요청 · 다음 행동'},
-    {number:'06',title:'결정과 산출물을 다음 업무에 연결',role:'Chief',tool:'업무 폴더 · MD 이력',body:'초안, 수정본, 승인본과 결정 이유를 남깁니다. 프로젝트의 최신 맥락을 갱신하고 다음 업무를 시작할 때 관련 기록을 다시 찾습니다.',output:'최신 맥락 · 업무 이력 · 개발 전달 준비 자료'}
+    {number:'04',title:'문서와 화면의 정합성 검토',role:'검토 담당 → Mango',tool:'service-planning-mango',body:'정책 충돌, 빠진 상태, 안내 문구와 권한·예외를 점검합니다. 제출할 문서와 Figma 버전을 한 검수 묶음으로 정리합니다.',output:'검토 의견.md · 검수 묶음.md · 변경 요약'},
+    {number:'05',title:'사용자가 승인하거나 수정 요청',role:'나 → Mango',tool:'검수 요청 → 완료 / 작업 중',body:'정책 판단이 필요한 질문에 답하고 산출물을 확인합니다. 수정은 같은 업무에서 이어가고, 승인은 확인한 문서와 화면 버전에만 적용합니다.',output:'승인 기록 또는 수정 요청 · 다음 행동'},
+    {number:'06',title:'결정과 산출물을 다음 업무에 연결',role:'Mango',tool:'업무 폴더 · MD 이력',body:'초안, 수정본, 승인본과 결정 이유를 남깁니다. 프로젝트의 최신 맥락을 갱신하고 다음 업무를 시작할 때 관련 기록을 다시 찾습니다.',output:'최신 맥락 · 업무 이력 · 개발 전달 준비 자료'}
   ];
-  return heading('Chief와 일하는 순서','나는 목표와 판단을 전달하고, Chief가 기획 산출물과 검수까지의 흐름을 관리합니다.', '<button class="btn btn-primary" data-action="workflow-example">'+icon('play')+'지시 흐름 체험</button>')+
-    '<div class="workflow-callout"><span class="chief-mark">'+icon('sparkles')+'</span><div><span class="workflow-kicker">이렇게 요청해 보세요</span><p>“고객 안내 인터뷰를 분석하고 요구사항과 예외 정책을 정리해줘. 기존 Figma 스토리보드에 반영한 뒤 검수 요청으로 올려줘.”</p><small>실제 사용은 설치된 Chief 스킬에 지시합니다. 이 시안에서는 카드 생성과 검수 화면을 체험합니다.</small></div></div>'+
+  return heading('Mango와 일하는 순서','나는 목표와 판단을 전달하고, Mango가 기획 산출물과 검수까지의 흐름을 관리합니다.', '<button class="btn btn-primary" data-action="workflow-example">'+icon('play')+'지시 흐름 체험</button>')+
+    '<div class="workflow-callout"><span class="mango-mark">'+icon('sparkles')+'</span><div><span class="workflow-kicker">이렇게 요청해 보세요</span><p>“고객 안내 인터뷰를 분석하고 요구사항과 예외 정책을 정리해줘. 기존 Figma 스토리보드에 반영한 뒤 검수 요청으로 올려줘.”</p><small>실제 사용은 설치된 Mango 스킬에 지시합니다. 이 시안에서는 카드 생성과 검수 화면을 체험합니다.</small></div></div>'+
     '<div class="workflow-layout"><section class="workflow-steps" aria-label="기획 업무 처리 순서">'+steps.map(s=>'<article class="workflow-step"><div class="step-number">'+s.number+'</div><div class="step-content"><div class="step-meta"><span>'+s.role+'</span><span class="step-tool">'+s.tool+'</span></div><h2>'+s.title+'</h2><p>'+s.body+'</p><div class="step-output">'+icon('file')+'<span>'+s.output+'</span></div></div></article>').join('')+'</section>'+
     '<aside class="workflow-aside"><section class="workflow-note"><h2>'+icon('users')+'내가 확인하는 순간</h2><ul><li><strong>방향 정하기</strong><span>목표, 범위, 우선순위와 완료 조건</span></li><li><strong>판단하기</strong><span>자료로 확정할 수 없는 정책과 선택</span></li><li><strong>검수하기</strong><span>결과물 승인 또는 수정 요청</span></li></ul><p>작은 업무에는 필요한 역할만 사용합니다. 새 담당자마다 지시를 반복하지 않습니다.</p></section>'+
     '<section class="workflow-note"><h2>'+icon('checkcircle')+'기획 업무의 완료</h2><p><strong>산출물 검수 승인 + 개발 전달 준비 완료</strong></p><p>AI 실행 종료와 보고 확인은 사용자 승인을 대신하지 않습니다.</p><button class="btn btn-soft" data-view="reviews">검수함에서 체험하기</button></section>'+
@@ -209,10 +209,10 @@ function openTask(id,tab,index) {
 function bundle(t) {return t.docs.map(d=>d.name+' '+d.version).concat(t.figma?[t.figma.name+' '+t.figma.version]:[]).join(' · ');}
 function taskSummary(t) {
   return '<div class="summary-pane"><h3>이번 업무의 목적</h3><p>'+esc(t.summary)+'</p><div class="summary-next"><small>다음 행동</small><p>'+esc(t.next)+'</p></div><h3>기획 검토 항목</h3><ul class="checklist">'+t.checklist.map(c=>'<li class="'+(!c.done?'unchecked':'')+'">'+icon(c.done?'checkcircle':'circle')+esc(c.text)+'</li>').join('')+'</ul><h3>예시 AI 실행 상태</h3><p>'+esc(t.run)+' <small>· 실제 에이전트는 연결되지 않았습니다.</small></p>'+
-    (t.status==='waiting'?'<form id="answer-form" class="question-box"><h3>내 답변이 필요한 질문</h3><p>'+esc(t.waitingQuestion||t.next)+'</p><textarea name="answer" required maxlength="1500" placeholder="선택한 방향과 이유를 알려주세요." aria-label="Chief에게 정책 방향 답변"></textarea><button class="btn btn-secondary" type="submit">답변 남기기</button></form>':'')+'</div>';
+    (t.status==='waiting'?'<form id="answer-form" class="question-box"><h3>내 답변이 필요한 질문</h3><p>'+esc(t.waitingQuestion||t.next)+'</p><textarea name="answer" required maxlength="1500" placeholder="선택한 방향과 이유를 알려주세요." aria-label="Mango에게 정책 방향 답변"></textarea><button class="btn btn-secondary" type="submit">답변 남기기</button></form>':'')+'</div>';
 }
 function artifactView(t) {
-  if(!t.docs.length&&!t.figma)return '<div class="summary-pane">'+emptyState('아직 산출물이 없어요','실제 시스템에서는 Chief가 업무를 배정하고 작성된 MD와 Figma를 여기에 연결합니다.')+'</div>';
+  if(!t.docs.length&&!t.figma)return '<div class="summary-pane">'+emptyState('아직 산출물이 없어요','실제 시스템에서는 Mango가 업무를 배정하고 작성된 MD와 Figma를 여기에 연결합니다.')+'</div>';
   const d=t.docs[state.docIndex],isFigma=state.docIndex>=t.docs.length&&t.figma;
   return '<div class="artifact-layout"><aside class="artifact-list" aria-label="산출물 목록"><div class="artifact-label">이번 검수 묶음 · '+(t.docs.length+(t.figma?1:0))+'</div>'+
     t.docs.map((a,i)=>'<button class="artifact-item '+(state.docIndex===i?'active':'')+'" data-document="'+i+'">'+icon('file')+'<span><strong>'+esc(a.name)+'</strong><small>'+esc(a.version)+' · Markdown</small></span></button>').join('')+
@@ -227,7 +227,7 @@ function figmaView(t) {
 }
 function requestForm() {
   const revision=state.requestMode==='revision';
-  return '<form class="request-form" id="revision-form"><label for="revision-text">'+(revision?'어떤 부분을 수정할까요?':'Chief에게 추가로 전달할 내용을 적어주세요.')+'</label><textarea name="message" id="revision-text" required maxlength="2000" placeholder="'+(revision?'예: 발송 실패 시 안내 문구와 재시도 조건을 추가해줘.':'업무에 참고할 조건이나 우선순위를 알려주세요.')+'"></textarea><div class="form-bottom"><p>'+(revision?'같은 업무 카드에 요청과 이전 산출물을 남깁니다.':'추가 지시는 현재 업무의 이력에 기록됩니다.')+'</p><div class="dialog-actions"><button class="btn btn-quiet btn-small" type="button" data-action="cancel-request">취소</button><button class="btn btn-primary btn-small" type="submit">'+(revision?'수정 요청 보내기':'지시 기록하기')+'</button></div></div></form>';
+  return '<form class="request-form" id="revision-form"><label for="revision-text">'+(revision?'어떤 부분을 수정할까요?':'Mango에게 추가로 전달할 내용을 적어주세요.')+'</label><textarea name="message" id="revision-text" required maxlength="2000" placeholder="'+(revision?'예: 발송 실패 시 안내 문구와 재시도 조건을 추가해줘.':'업무에 참고할 조건이나 우선순위를 알려주세요.')+'"></textarea><div class="form-bottom"><p>'+(revision?'같은 업무 카드에 요청과 이전 산출물을 남깁니다.':'추가 지시는 현재 업무의 이력에 기록됩니다.')+'</p><div class="dialog-actions"><button class="btn btn-quiet btn-small" type="button" data-action="cancel-request">취소</button><button class="btn btn-primary btn-small" type="submit">'+(revision?'수정 요청 보내기':'지시 기록하기')+'</button></div></div></form>';
 }
 function renderTask() {
   const t=task(state.selected);if(!t)return;
@@ -268,19 +268,19 @@ function submitAnswer(form) {
 function addTask(form) {
   const data=new FormData(form),instruction=String(data.get('instruction')||'').trim();if(!instruction)return;
   const p=String(data.get('project')||'travel'),max=state.tasks.reduce((m,t)=>Math.max(m,parseInt(t.id.replace('PLN-',''),10)||0),0);
-  const t={id:'PLN-'+String(max+1).padStart(3,'0'),project:p,title:instruction.length>38?instruction.slice(0,38)+'…':instruction,status:'todo',owner:'Chief',priority:'보통',due:'미정',progress:0,run:'실행 전',next:'Chief 연결 후 업무를 나누고 배정할 차례입니다.',summary:instruction,docs:[],figma:null,changes:[],checklist:[{text:'목적과 완료 기준 확인',done:false},{text:'관련 기록 조회와 담당 배정',done:false}],history:[{time:now().full,text:'시안에 새 지시를 기록했습니다. 실제 AI는 실행되지 않았습니다.',kind:'work'}]};
+  const t={id:'PLN-'+String(max+1).padStart(3,'0'),project:p,title:instruction.length>38?instruction.slice(0,38)+'…':instruction,status:'todo',owner:'Mango',priority:'보통',due:'미정',progress:0,run:'실행 전',next:'Mango 연결 후 업무를 나누고 배정할 차례입니다.',summary:instruction,docs:[],figma:null,changes:[],checklist:[{text:'목적과 완료 기준 확인',done:false},{text:'관련 기록 조회와 담당 배정',done:false}],history:[{time:now().full,text:'시안에 새 지시를 기록했습니다. 실제 AI는 실행되지 않았습니다.',kind:'work'}]};
   state.tasks.unshift(t);logActivity(t,'새 업무 지시를 기록했습니다',t.title);persist();
   document.getElementById('command-dialog').close();navigate('board',p);toast(storageAvailable?'시안에 할 일 카드를 만들었어요. 이 브라우저에 저장됩니다.':'할 일 카드를 만들었어요. 브라우저 저장이 불가해 이 화면에서만 유지됩니다.');
 }
 function openCommand() {
   const d=document.getElementById('command-dialog');
-  d.innerHTML='<div class="modal-heading"><h2 id="command-heading">Chief에게 새 업무 지시</h2><button class="dialog-close" data-action="close-command" aria-label="새 업무 지시 닫기">'+icon('close')+'</button></div><p>이 시안에서는 입력한 내용을 업무 카드로 만듭니다. 실제 에이전트 호출과 파일 생성은 실행되지 않습니다.</p><form id="command-form"><textarea name="instruction" required maxlength="1500" placeholder="무엇을 해결하고 싶은지, 어떤 결과물이 필요한지 알려주세요." aria-label="새 업무 지시"></textarea><select name="project" aria-label="새 업무 프로젝트">'+projectOptions(state.project==='all'?'travel':state.project)+'</select><div class="command-submit"><small>요청 내용은 이 브라우저의 시안에만 기록됩니다.</small><button type="submit" class="btn btn-primary">'+icon('sparkles')+'업무 지시</button></div></form>';d.showModal();
+  d.innerHTML='<div class="modal-heading"><h2 id="command-heading">Mango에게 새 업무 지시</h2><button class="dialog-close" data-action="close-command" aria-label="새 업무 지시 닫기">'+icon('close')+'</button></div><p>이 시안에서는 입력한 내용을 업무 카드로 만듭니다. 실제 에이전트 호출과 파일 생성은 실행되지 않습니다.</p><form id="command-form"><textarea name="instruction" required maxlength="1500" placeholder="무엇을 해결하고 싶은지, 어떤 결과물이 필요한지 알려주세요." aria-label="새 업무 지시"></textarea><select name="project" aria-label="새 업무 프로젝트">'+projectOptions(state.project==='all'?'travel':state.project)+'</select><div class="command-submit"><small>요청 내용은 이 브라우저의 시안에만 기록됩니다.</small><button type="submit" class="btn btn-primary">'+icon('sparkles')+'업무 지시</button></div></form>';d.showModal();
 }
 function settings() {
   const d=document.getElementById('settings-dialog');
   d.innerHTML='<div class="modal-heading"><h2 id="settings-heading">워크스페이스 연결</h2><button class="dialog-close" data-action="close-settings" aria-label="연결 설정 닫기">'+icon('close')+'</button></div><p>이 화면은 구성과 사용 흐름을 확인하는 HTML 시안입니다. 현재 연결 상태를 실제 실행 환경과 구분해 표시합니다.</p>'+
-    [['Chief · 업무 총괄','미연결'],['Orca / Claude Code · 담당 AI 실행','미연결'],['기존 Figma 스킬 · 스토리보드','미연결'],['업무 폴더 · MD / 이력 자동 저장','미연결'],['시안 변경사항 · 현재 브라우저',storageAvailable?'저장 가능':'임시 화면']].map(r=>'<div class="connection-row"><strong>'+r[0]+'</strong><span>'+r[1]+'</span></div>').join('')+
-    '<div class="setting-foot"><strong>Chief와 함께하는 역할</strong><br>분석 담당 · 기획 담당 · 스토리보드 담당 · 검토 담당<br><br>진행 범위: 업무 분석, 정책과 요구사항, 화면 설계, 기획 검토, 개발 전달 자료 준비.<br>완료 기준: 기획 산출물 검수 승인 및 개발 전달 준비 완료.</div>'+
+    [['Mango · 업무 총괄','미연결'],['Orca / Claude Code · 담당 AI 실행','미연결'],['기존 Figma 스킬 · 스토리보드','미연결'],['업무 폴더 · MD / 이력 자동 저장','미연결'],['시안 변경사항 · 현재 브라우저',storageAvailable?'저장 가능':'임시 화면']].map(r=>'<div class="connection-row"><strong>'+r[0]+'</strong><span>'+r[1]+'</span></div>').join('')+
+    '<div class="setting-foot"><strong>Mango와 함께하는 역할</strong><br>분석 담당 · 기획 담당 · 스토리보드 담당 · 검토 담당<br><br>진행 범위: 업무 분석, 정책과 요구사항, 화면 설계, 기획 검토, 개발 전달 자료 준비.<br>완료 기준: 기획 산출물 검수 승인 및 개발 전달 준비 완료.</div>'+
     '<div class="setting-actions"><button class="btn btn-quiet" data-action="reset">'+icon('refresh')+'시안 초기화</button><button class="btn btn-primary" data-action="close-settings">확인</button></div>';d.showModal();
 }
 function download(content,name) {
@@ -288,9 +288,9 @@ function download(content,name) {
   const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportRecords() {
-  let md='# Mango AI Workspace — Chief 화면 시안 업무 기록\n\n> 예시 데이터와 이 브라우저에서 입력한 시안 변경사항입니다. 실제 AI 실행·Figma 연동·업무 승인 기록이 아닙니다.\n\n';
+  let md='# Mango AI Workspace — Mango 화면 시안 업무 기록\n\n> 예시 데이터와 이 브라우저에서 입력한 시안 변경사항입니다. 실제 AI 실행·Figma 연동·업무 승인 기록이 아닙니다.\n\n';
   for(const t of state.tasks){md+='## '+t.id+' · '+t.title+'\n\n- 프로젝트: '+project(t.project).name+'\n- 상태: '+STATUS[t.status]+'\n- 담당: '+t.owner+'\n- 다음 행동: '+t.next+'\n\n### 요청과 업무 목적\n\n'+t.summary+'\n\n### 산출물\n\n'+(bundle(t)||'아직 없음')+'\n\n### 이력\n\n'+t.history.map(h=>'- '+h.time+' — '+h.text).join('\n')+'\n\n';}
-  download(md,'Chief_화면시안_업무기록.md');toast('현재 시안의 업무 기록을 Markdown으로 내려받습니다.');
+  download(md,'Mango_화면시안_업무기록.md');toast('현재 시안의 업무 기록을 Markdown으로 내려받습니다.');
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button,a[data-view]');if(!target)return;
@@ -316,7 +316,7 @@ document.addEventListener('click',e=>{
   else if(action==='request'||action==='instruction'){state.requestMode=action==='request'?'revision':'instruction';renderTask();document.getElementById('revision-text').focus();}
   else if(action==='cancel-request'){state.requestMode=null;renderTask();}
   else if(action==='example'){
-    const field=document.getElementById('chief-instruction');field.value='여행준비 알림톡의 인터뷰 내용을 분석하고 개선 요구사항과 예외 정책을 정리해줘. 기존 Figma 스토리보드에 반영할 초안도 준비해줘.';field.focus();
+    const field=document.getElementById('mango-instruction');field.value='여행준비 알림톡의 인터뷰 내용을 분석하고 개선 요구사항과 예외 정책을 정리해줘. 기존 Figma 스토리보드에 반영할 초안도 준비해줘.';field.focus();
   }
   else if(action==='download-doc'){
     const t=task(state.selected),d=t&&t.docs[state.docIndex];if(d)download(d.body+'\n',d.name);
@@ -328,8 +328,8 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('submit',e=>{
-  if(['chief-form','command-form','revision-form','answer-form'].includes(e.target.id))e.preventDefault();
-  if(e.target.id==='chief-form'||e.target.id==='command-form')addTask(e.target);
+  if(['mango-form','command-form','revision-form','answer-form'].includes(e.target.id))e.preventDefault();
+  if(e.target.id==='mango-form'||e.target.id==='command-form')addTask(e.target);
   else if(e.target.id==='revision-form')submitRequest(e.target);
   else if(e.target.id==='answer-form')submitAnswer(e.target);
 });

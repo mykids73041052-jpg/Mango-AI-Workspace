@@ -1,5 +1,5 @@
 /* 화면 시안을 위한 허구 데이터입니다. 실제 업무 현황·정책·연동 결과가 아닙니다. */
-window.CHIEF_SEED = {
+window.MANGO_SEED = {
   projects: [
     { id: 'travel', name: '여행준비 알림톡', color: '#7c68e9', description: '여행준비 안내 경험과 발송 내역을 개선하는 예시 프로젝트' },
     { id: 'stats', name: '관리자 통계 화면', color: '#439491', description: '관리자가 통계 화면을 쉽게 읽도록 돕는 예시 프로젝트' },

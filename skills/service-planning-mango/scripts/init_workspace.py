@@ -2,7 +2,7 @@
 """Create a planning workspace/project/task without replacing existing files.
 
 This is a folder-and-Markdown helper, not an agent runtime or a task database.
-One Chief owns the shared indexes; run this helper sequentially for a project.
+One Mango owns the shared indexes; run this helper sequentially for a project.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def create(args: argparse.Namespace) -> dict:
     write_new(root / "README.md", "# 기획 업무 저장소\n\n이 폴더는 실제 업무 문서와 이력을 보관합니다. 스킬 배포용 공개 Git 저장소와 별도로 유지합니다.\n\n프로젝트는 `projects/` 아래에 저장합니다. 새 작업을 시작할 때 해당 프로젝트의 `context.md`, `tasks.md`, 관련 결정과 산출물을 읽습니다.\n")
     write_new(project / "README.md", f"# {args.project}\n\n- [현재 맥락](context.md)\n- [업무 목록](tasks.md)\n- [결정 기록](decisions/)\n- [업무 이력](history/events.md)\n\n완료 기준: 기획 산출물에 대한 사용자 검수 승인 및 개발 전달 준비 완료.\n")
     write_new(project / "context.md", f"# 프로젝트 현재 맥락\n\n생성 시각: {now}\n\n## 목적과 범위\n\n미확인. 사용자 요청과 근거 자료로 보완한다.\n\n## 확정한 결정\n\n아직 없음. 결정 기록의 경로와 근거를 연결한다.\n\n## 진행 중인 업무와 다음 행동\n\n[tasks.md](tasks.md)를 확인한다.\n\n## 미확인 사항\n\n확인이 필요한 항목과 다음 확인 주체를 기록한다.\n\n## 관련 자료\n\n자료 경로·링크·버전을 기록한다.\n")
-    write_new(project / "tasks.md", "# 업무 목록\n\nChief가 업무 변경 후 원본 task.md를 기준으로 이 목록을 갱신한다. 상태: todo / doing / review / waiting / done.\n\n| ID | 업무 | 상태 | 다음 행동 |\n|---|---|---|---|\n")
+    write_new(project / "tasks.md", "# 업무 목록\n\nMango가 업무 변경 후 원본 task.md를 기준으로 이 목록을 갱신한다. 상태: todo / doing / review / waiting / done.\n\n| ID | 업무 | 상태 | 다음 행동 |\n|---|---|---|---|\n")
     write_new(project / "history" / "events.md", "# 업무 이력\n\n결정·실행·검수·수정 내역을 시간순으로 추가한다. 과거 기록은 지우지 않고 정정 기록을 추가한다.\n")
     directory(project / "decisions")
     directory(project / "tasks")
@@ -80,7 +80,7 @@ status: todo
 execution: not_started
 review: not_requested
 hold: false
-owner: chief
+owner: mango
 priority: unset
 due_at: null
 created_at: {scalar(now)}
@@ -103,7 +103,7 @@ updated_at: {scalar(now)}
 
 ## 다음 행동
 
-Chief가 관련 맥락을 읽고 작업 범위·입력 자료·담당·기한을 확인한다.
+Mango가 관련 맥락을 읽고 작업 범위·입력 자료·담당·기한을 확인한다.
 
 ## 작업 배정과 실행 근거
 
@@ -137,7 +137,7 @@ Chief가 관련 맥락을 읽고 작업 범위·입력 자료·담당·기한을
             with (project / "history" / "events.md").open("a", encoding="utf-8", newline="\n") as stream:
                 stream.write(f"\n- {now} · 업무 폴더 생성 · [{args.task_id}](../tasks/{args.task_id}/task.md). 실제 AI 실행과 검수 승인은 아직 없음.\n")
 
-    return {"root": str(root), "project": str(project), "task": str(task_path) if task_path else None, "created_files": created, "preserved_files": preserved, "note": "폴더와 MD 초기화만 수행했습니다. Chief가 입력 자료·작업 지시·상태·산출물·검수 기록을 이어서 작성해야 합니다."}
+    return {"root": str(root), "project": str(project), "task": str(task_path) if task_path else None, "created_files": created, "preserved_files": preserved, "note": "폴더와 MD 초기화만 수행했습니다. Mango가 입력 자료·작업 지시·상태·산출물·검수 기록을 이어서 작성해야 합니다."}
 
 
 def main() -> int:

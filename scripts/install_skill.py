@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install only Mango's Chief skill into a chosen Claude Code skill directory."""
+"""Install only the Mango service planning skill into a chosen Claude Code skill directory."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 
-SKILL_NAME = "service-planning-chief"
+SKILL_NAME = "service-planning-mango"
 SOURCE = Path(__file__).resolve().parents[1] / "skills" / SKILL_NAME
 
 
@@ -69,12 +69,12 @@ def install(args: argparse.Namespace) -> None:
     print(f"스킬 파일 설치 완료: {destination}")
     if backup is not None:
         print(f"이전 스킬 백업: {backup}")
-    print("대상 업무 폴더의 Claude Code에서 /service-planning-chief를 호출하세요.")
+    print("대상 업무 폴더의 Claude Code에서 /service-planning-mango를 호출하세요.")
     print("기존 Figma, Orca, 외부 플러그인과 인증 설정은 이 설치 과정에서 변경하지 않습니다.")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Mango 서비스기획 Chief 스킬 파일 설치")
+    parser = argparse.ArgumentParser(description="Mango 서비스기획 스킬 파일 설치")
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--project", type=Path, metavar="PATH", help="업무 폴더/.claude/skills에 설치")
     scope.add_argument("--user", action="store_true", help="사용자 홈의 .claude/skills에 설치")

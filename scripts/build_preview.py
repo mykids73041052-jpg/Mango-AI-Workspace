@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle the buildless Chief draft as a portable, dependency-free HTML file."""
+"""Bundle the buildless Mango draft as a portable, dependency-free HTML file."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = ROOT / "apps" / "chief-dashboard"
+APP = ROOT / "apps" / "mango-dashboard"
 
 
 def bundle() -> str:

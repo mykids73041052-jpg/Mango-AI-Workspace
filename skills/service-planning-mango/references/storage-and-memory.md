@@ -12,8 +12,8 @@
 |---|---|
 | `ROOT/README.md` | 업무 저장 루트의 용도와 프로젝트 안내 |
 | `ROOT/projects/SLUG/README.md` | 프로젝트 소개와 관련 자료 링크 |
-| `ROOT/projects/SLUG/context.md` | 현재 목표·확정 조건·다음 행동. Chief 갱신 |
-| `ROOT/projects/SLUG/tasks.md` | 업무 카드 색인과 칸반 요약. Chief 갱신 |
+| `ROOT/projects/SLUG/context.md` | 현재 목표·확정 조건·다음 행동. Mango 갱신 |
+| `ROOT/projects/SLUG/tasks.md` | 업무 카드 색인과 칸반 요약. Mango 갱신 |
 | `ROOT/projects/SLUG/decisions/` | 프로젝트 결정 MD. 이전 결정과 대체 관계 기록 |
 | `ROOT/projects/SLUG/history/events.md` | 요청·배정·변경·실행·검수 사건을 시간 순서로 기록 |
 | `ROOT/projects/SLUG/tasks/TASK-ID/task.md` | 카드 원문·상태·담당·완료 기준·산출물 연결 |
@@ -34,7 +34,7 @@ python scripts/init_workspace.py --root "/absolute/work-root" --project "project
 python scripts/init_workspace.py --root "/absolute/work-root" --project "project-slug" --task-id "TASK-001" --title "업무 제목"
 ```
 
-이 도구는 기본 폴더와 빈 업무 기록을 만들며 기존 파일을 덮어쓰지 않는다. 생성 결과를 확인한 뒤 Chief가 사용자 요청, 범위, 상태, 색인과 프로젝트 맥락을 채운다. 산출물은 필요한 양식을 복사해 만든다. Python이 없어도 동일한 구조를 파일 도구로 생성할 수 있다.
+이 도구는 기본 폴더와 빈 업무 기록을 만들며 기존 파일을 덮어쓰지 않는다. 생성 결과를 확인한 뒤 Mango가 사용자 요청, 범위, 상태, 색인과 프로젝트 맥락을 채운다. 산출물은 필요한 양식을 복사해 만든다. Python이 없어도 동일한 구조를 파일 도구로 생성할 수 있다.
 
 ## 문서 작성·변경 순서
 
@@ -63,7 +63,7 @@ python scripts/init_workspace.py --root "/absolute/work-root" --project "project
 
 ## 데이터 충돌과 복구
 
-Chief가 카드·색인·공통 이력의 단일 작성자가 된다. 작업자는 배정된 파일만 쓰고 보고한다. 도중에 사람이 파일이나 Figma를 바꿨다면 최신 내용을 다시 읽고 변경을 보존한다. 출처와 버전을 확인하지 않고 전체 파일을 덮지 않는다.
+Mango가 카드·색인·공통 이력의 단일 작성자가 된다. 작업자는 배정된 파일만 쓰고 보고한다. 도중에 사람이 파일이나 Figma를 바꿨다면 최신 내용을 다시 읽고 변경을 보존한다. 출처와 버전을 확인하지 않고 전체 파일을 덮지 않는다.
 
 여러 파일을 갱신하다 중단되면 완료된 저장과 남은 갱신을 기록한다. 다시 시작할 때 실제 산출물·검수 기록과 색인을 비교해 누락된 연결을 복구한다. 색인만 완료인데 산출물이 없는 경우 완료를 유지하지 않는다.
 
