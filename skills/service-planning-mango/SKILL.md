@@ -69,12 +69,20 @@ description: 서비스기획자의 단일 업무 창구로 요청 접수, 이력
 
 ## 산출물 작성과 보고
 
+서비스기획 보고서는 기본적으로 [공통 보고서 양식](assets/templates/report.md)을 사용한다. 개별 분석이나 정책 문서만 요청받으면 해당 양식을 사용한다.
+
+- 원문과 업무 목적을 확인한다. 필요하고 설치된 경우 [into](references/integrations.md)로 자료를 구조화한다. 사실에는 출처를 붙이고 가설과 미확인 사항을 구분한다.
+- 한국어에는 ASD-STE100의 명료성 원칙을 응용한다. 결론을 먼저 쓴다. 한 문장에 한 가지 내용을 담는다. 행동 주체를 밝히고 같은 개념에는 같은 용어를 쓴다.
+- 실제 단계와 분기 조건으로 양식의 예시 도식을 교체한다. 현행과 개선 흐름은 같은 범위의 Mermaid 플로우차트로 비교한다. 필요하면 비교표나 상태도를 추가한다. 해당하지 않는 항목은 생략한다.
+- 요구사항 ID로 예외와 인수 기준을 연결한다. Mango의 제안과 사용자가 승인한 결정을 구분한다. 보고서 초안은 업무의 `artifacts/report.md`에 저장하고 검수를 요청한다. 인수 기준 작성만으로 테스트 완료나 승인을 표시하지 않는다.
+
 [기획 품질 기준](references/planning-quality.md)을 적용하고 아래 양식을 필요한 것만 복사한다. 작은 업무에 모든 문서를 만들지 않는다. 빈 항목은 삭제하거나 `해당 없음: 이유`로 표시하고, 자료가 없으면 `미확인`으로 남긴다.
 
 | 양식 | 용도 |
 |---|---|
 | [project-context.md](assets/templates/project-context.md) | 현재 목표, 확정 조건, 다음 행동과 근거 색인 |
 | [task.md](assets/templates/task.md) | 업무 지시, 상태, 담당, 완료 기준과 산출물 연결 |
+| [report.md](assets/templates/report.md) | 서비스기획 보고서 기본 양식 · 현행과 개선 흐름, 검수와 의사결정 |
 | [analysis.md](assets/templates/analysis.md) | 자료 분석, 현행 흐름, 근거와 문제 정의 |
 | [requirements.md](assets/templates/requirements.md) | 요구사항, 우선순위, 범위와 검증 조건 |
 | [policy.md](assets/templates/policy.md) | 조건·권한·예외·상태·문구 정책 |

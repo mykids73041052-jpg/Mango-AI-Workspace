@@ -15,6 +15,7 @@ Mango는 요청과 과거 기록을 확인하고, 필요한 분석·기획·스�
 | Mango·into·Figma 등의 역할과 사용 과정 확인하기 | [스킬 목록과 사용 절차](docs/skill-catalog.md) |
 | Claude에 초기 설정을 맡기기 | [초기 설정 프롬프트](docs/setup-prompt.md) |
 | 대시보드·칸반 화면을 먼저 보기 | [단일 HTML 시안](apps/mango-dashboard/preview.html) |
+| 서비스기획 보고서 작성하기 | [공통 양식](skills/service-planning-mango/assets/templates/report.md) · [지시 예시](docs/usage-guide.md#서비스기획-보고서) |
 | 새로운 스킬을 추가하기 | [스킬 추가 규칙](docs/add-a-skill.md) |
 | 외부 스킬의 원본과 적용 범위 확인하기 | [외부 자료와 연결 정보](integrations/sources.md) |
 

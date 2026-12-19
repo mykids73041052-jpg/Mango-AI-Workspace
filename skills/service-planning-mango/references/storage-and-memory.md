@@ -49,7 +49,7 @@ python scripts/init_workspace.py --root "/absolute/work-root" --project "project
 
 모든 키 입력마다 사본을 만들 필요는 없다. 공유한 초안, 의미 있는 수정, 검수 제출, 승인, 반려·폐기 결정을 기준으로 남긴다. 사용자에게 보여준 초안과 불채택안도 복구 가능하게 보관한다.
 
-기본 문서명은 `analysis.md`, `requirements.md`, `policy.md`, `storyboard.md`, `acceptance.md`, `handoff.md`다. 작업에 필요하지 않은 문서를 억지로 만들지 않는다. 원본 첨부·이미지·Figma 자료는 원래 형식을 유지하고 MD에서 출처를 연결한다.
+기본 문서명은 `report.md`, `analysis.md`, `requirements.md`, `policy.md`, `storyboard.md`, `acceptance.md`, `handoff.md`다. 작업에 필요하지 않은 문서를 억지로 만들지 않는다. 원본 첨부·이미지·Figma 자료는 원래 형식을 유지하고 MD에서 출처를 연결한다.
 
 시간은 실제 기록 시각을 사용하며 기본 시간대는 `Asia/Seoul`이다. 기록에는 `2026-12-19T14:30:00+09:00`처럼 시간대까지 포함한다. 예시 시각을 실제 실행 시각으로 복사하지 않는다. 기한을 알려주지 않았다면 임의 확정하지 않는다.
 
