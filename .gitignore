@@ -1,0 +1,22 @@
+# Actual work belongs in a separate, private work folder.
+/workspaces/
+/workspace-data/
+/private/
+/local/
+*.local.json
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+.claude/
+.mango-skill-backups/
+.mango-install-*/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

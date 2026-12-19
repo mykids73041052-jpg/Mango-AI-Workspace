@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "record_type": "source_observations",
+  "checked_date": "2026-12-19",
+  "timezone": "Asia/Seoul",
+  "enforces_installation_versions": false,
+  "note": "Observed source commits only. User-device installations are unverified; this file does not install or pin packages.",
+  "sources": [
+    {
+      "source": "jha0313/skills_repo",
+      "canonical_repo": "jha0313/skills_repo",
+      "url": "https://github.com/jha0313/skills_repo",
+      "default_branch": "main",
+      "observed_commit": "972083970ac89cc465b9983b27eff2db664ca5a2",
+      "license": "MIT",
+      "installed_version": null,
+      "user_installation_status": "unverified",
+      "vendored": false,
+      "reviewed_paths": [
+        "chief-of-staff-lite",
+        "into"
+      ],
+      "selection": "chief_reference_and_optional_into"
+    },
+    {
+      "source": "obra/superpowers",
+      "canonical_repo": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "default_branch": "main",
+      "observed_commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "installed_version": null,
+      "user_installation_status": "unverified",
+      "vendored": false,
+      "reviewed_paths": [],
+      "selection": "reference_only"
+    },
+    {
+      "source": "affaan-m/ECC",
+      "canonical_repo": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "default_branch": "main",
+      "observed_commit": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
+      "license": "MIT",
+      "installed_version": null,
+      "user_installation_status": "unverified",
+      "vendored": false,
+      "reviewed_paths": [],
+      "selection": "reference_only"
+    }
+  ]
+}
