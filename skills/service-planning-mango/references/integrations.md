@@ -6,7 +6,7 @@
 
 Orca에서는 설치된 런타임이 제공하는 안내를 우선 읽는다. 공식 문서는 `orca status --json`, `orca skills get orchestration --full`처럼 상태 확인과 버전에 맞는 안내 조회를 제공한다. 실제 실행 파일 이름과 명령은 설치 환경에서 확인한다. Run 생성 자체를 자동 배분·스케줄러로 오해하지 않는다. Mango가 배분과 질문을 조정한다.
 
-Claude Code에서 직접 사용할 때는 현재 세션의 파일·작업자 도구를 사용한다. 작업자 기능을 사용할 수 없으면 순차 수행하고 그 사실을 기록한다. 다른 런타임의 세션 ID나 실행 성공을 만들어내지 않는다.
+Claude Code에서 직접 사용할 때는 현재 세션의 파일·작업자 도구를 사용한다. 독립 세션 생성·열람과 내부 작업자 지원을 분리해 [담당자 세션 열기](workflow-and-roles.md#담당자-세션-열기)를 적용한다. 다른 런타임의 세션 ID나 실행 성공을 만들어내지 않는다.
 
 공식 안내: [Orca orchestration](https://orca.dev/docs/cli/orchestration), [Orca skills](https://orca.dev/docs/cli/skills), [Claude Code skills](https://code.claude.com/docs/en/skills).
 

@@ -45,6 +45,16 @@ class WorkspaceTest(unittest.TestCase):
         self.assertEqual((task.parents[1] / "tasks.md").read_text(encoding="utf-8").count("| TASK-001 |"), 1)
         self.assertIn("TASK-001", (self.root / "projects/index.md").read_text(encoding="utf-8"))
 
+    def test_project_sessions_survive_reopen(self):
+        project = Path(self.invoke("--project", "travel")["project"]["project"])
+        context = project / "context.md"
+        self.assertIn("## 담당 세션", context.read_text(encoding="utf-8"))
+        with context.open("a", encoding="utf-8") as stream:
+            stream.write("가상 세션 연결")
+        self.invoke("--project", "travel")
+        self.assertIn("가상 세션 연결", context.read_text(encoding="utf-8"))
+        self.assertIn("travel/context.md", (self.root / "projects/index.md").read_text(encoding="utf-8"))
+
     def test_wiki(self):
         self.invoke()
         page = self.root / "wiki/정책/발송.md"
